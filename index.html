@@ -50,22 +50,22 @@ section{padding:40px 0}
 .sec-head .kicker{color:var(--rose);font-weight:700;font-size:.85rem;letter-spacing:2px}
 h2{font-size:1.9rem;text-align:center}
 .sub,.sec-head p{color:var(--mut);margin:2px 0 0;text-align:center}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;grid-auto-rows:1fr;align-items:stretch}
 @media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr);gap:16px}}
 @media(min-width:1000px){.grid{grid-template-columns:repeat(4,1fr)}}
-.card{background:var(--card);border:1px solid var(--blush2);border-radius:22px;overflow:hidden;box-shadow:0 8px 24px #c2587320;display:flex;flex-direction:column;transition:transform .25s}
+.card{background:var(--card);border:1px solid var(--blush2);border-radius:22px;overflow:hidden;box-shadow:0 8px 24px #c2587320;display:flex;flex-direction:column;transition:transform .25s;height:100%}
 .card:active{transform:scale(.98)}
-.card .im{position:relative;cursor:pointer;aspect-ratio:1}
-.card .im img{width:100%;height:100%;object-fit:cover;background:var(--blush2)}
+.card .im{position:relative;cursor:pointer;aspect-ratio:1/1;flex:none;overflow:hidden}
+.card .im img{width:100%;height:100%;object-fit:cover;object-position:center;background:var(--blush2)}
 .card .badge2{position:absolute;top:10px;inset-inline-start:10px;background:var(--rose);color:#fff;font-size:.72rem;font-weight:700;padding:3px 11px;border-radius:20px;z-index:2}
 .photos-n{position:absolute;bottom:10px;inset-inline-end:10px;background:#2d2424b3;color:#fff;font-size:.72rem;padding:2px 10px;border-radius:20px}
-.card .bd{padding:10px 11px 13px;display:flex;flex-direction:column;gap:3px;flex:1}
-.card h3{font-size:1rem;line-height:1.4}
-.card .ds{color:var(--mut);font-size:.82rem;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.price{margin-top:auto;display:flex;align-items:baseline;gap:8px;color:var(--rose);font-weight:700}
-.price b{font-size:1.15rem}
+.card .bd{padding:8px 10px 10px;display:flex;flex-direction:column;gap:2px;flex:1}
+.card h3{font-size:.92rem;line-height:1.35;height:2.7em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .ds{color:var(--mut);font-size:.78rem;line-height:1.5;height:1.5em;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+.price{margin-top:2px;display:flex;align-items:baseline;gap:8px;color:var(--rose);font-weight:700;line-height:1.4}
+.price b{font-size:1.05rem}
 .price s{color:var(--mut);font-size:.88rem;font-weight:400}
-.add{margin-top:8px;background:var(--rose);color:#fff;border:0;border-radius:20px;padding:9px 4px;font-weight:700;font-size:.9rem;width:100%}
+.add{margin-top:6px;background:var(--rose);color:#fff;border:0;border-radius:20px;padding:8px 4px;font-weight:700;font-size:.85rem;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
 .add:hover{background:#a8405c}
 #about{background:linear-gradient(180deg,var(--blush),var(--beige))!important}
 .story{display:grid;grid-template-columns:1fr;gap:22px;align-items:center}
@@ -102,7 +102,7 @@ footer p{line-height:1.9}
 .modal .box{background:var(--cream);border-radius:26px 26px 0 0;max-width:860px;width:100%;max-height:94svh;overflow:auto;display:grid;grid-template-columns:1fr;transform:translateY(24px);opacity:0;transition:.3s;pointer-events:none}
 @media(min-width:700px){.modal{place-items:center;padding:16px}.modal .box{border-radius:26px;grid-template-columns:1fr 1fr}}
 .modal.on .box{transform:none;opacity:1;pointer-events:auto}
-.modal .gal img.main{aspect-ratio:1/1.05;object-fit:cover;width:100%;background:var(--blush2)}
+.modal .gal img.main{aspect-ratio:1/1;object-fit:cover;width:100%;background:var(--blush2)}
 .thumbs{display:flex;gap:8px;padding:10px;flex-wrap:wrap}
 .thumbs img{width:62px;height:62px;object-fit:cover;border-radius:12px;cursor:pointer;border:2.5px solid transparent}
 .thumbs img.sel{border-color:var(--rose)}
@@ -269,10 +269,51 @@ ${p.badge?`<span class="badge2">${p.badge}</span>`:''}
 ${p.imgs.length>1?`<span class="photos-n">${p.imgs.length} صور</span>`:''}</div>
 <div class="bd"><h3>${p.name}</h3><p class="ds">${p.desc}</p>
 <div class="price"><b>${p.perLetter?'الحرف بـ40 جنيه':money(p.price)}</b>${p.old?`<s>${money(p.old)}</s>`:''}</div>
-<button class="add" onclick="openProduct(${p.id})">${p.designs?'اختاري التصميم وضيفي للسلة':p.cat==='nails'?'شوفي الصور وضيفي للسلة':p.opt?'اختاري وضيفي للسلة':'ضيفي للسلة'}</button>
+<button class="add" onclick="openProduct(${p.id})">${p.designs?'اختاري التصميم':p.cat==='nails'?'شوفي الصور':p.opt?'اختاري وضيفي':'ضيفي للسلة'}</button>
 </div></article>`;
 $('grid').innerHTML=PRODUCTS.filter(p=>p.cat!=='nails').map(cardHTML).join('');
 $('nailsGrid').innerHTML=PRODUCTS.filter(p=>p.cat==='nails').map(cardHTML).join('');
+
+
+/* In-site back navigation: back button steps back inside the site, never exits */
+let navStack=[];
+const navBase=()=>location.pathname+location.search;
+function navPush(entry){
+  navStack.push(entry);
+  const url=entry.type==='section'?navBase()+'#'+entry.id:navBase();
+  try{history.pushState({gb:navStack.length},'',url);}catch(e){}
+}
+function syncOverlay(){ $('ov').classList.toggle('on',$('modal').classList.contains('on')||$('drawer').classList.contains('on')); }
+function closeOverlayUI(type){
+  if(type==='modal') $('modal').classList.remove('on');
+  if(type==='cart') $('drawer').classList.remove('on');
+  syncOverlay();
+}
+addEventListener('popstate',()=>{
+  const entry=navStack.pop();
+  if(entry&&(entry.type==='modal'||entry.type==='cart')){ closeOverlayUI(entry.type); return; }
+  if(entry&&entry.type==='section'){
+    const prev=[...navStack].reverse().find(e=>e.type==='section');
+    const target=prev?document.getElementById(prev.id):document.getElementById('home');
+    if(target) target.scrollIntoView({behavior:'smooth'});
+    return;
+  }
+  /* Back at the site root: stay inside, go home, re-arm the trap */
+  $('modal').classList.remove('on'); $('drawer').classList.remove('on'); syncOverlay();
+  const home=document.getElementById('home'); if(home) home.scrollIntoView({behavior:'smooth'});
+  try{history.pushState({gb:0},'',navBase());}catch(e){}
+});
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    const id=a.getAttribute('href').slice(1);
+    if(!id||id.startsWith('p=')) return;
+    const target=document.getElementById(id); if(!target) return;
+    e.preventDefault();
+    const top=navStack[navStack.length-1];
+    if(!(top&&top.type==='section'&&top.id===id)) navPush({type:'section',id});
+    target.scrollIntoView({behavior:'smooth'});
+  });
+});
 
 function openProduct(id,imgIdx){
   cur=PRODUCTS.find(p=>p.id===id); if(!cur) return;
@@ -292,6 +333,7 @@ function openProduct(id,imgIdx){
   $('mOpt').innerHTML=h;
   setImg(Math.min(Math.max(imgIdx||0,0),cur.imgs.length-1));
   updModalPrice();
+  if(!$('modal').classList.contains('on')) navPush({type:'modal'});
   $('modal').classList.add('on'); $('ov').classList.add('on');
 }
 function setImg(i){
@@ -346,8 +388,12 @@ function renderCart(){
   $('total').textContent=money(cart.reduce((s,c)=>s+c.price*c.qty,0));
   $('waBtn').disabled=!cart.length;
 }
-function openCart(){ renderCart(); $('drawer').classList.add('on'); $('ov').classList.add('on'); }
-function closeAll(){ $('drawer').classList.remove('on'); $('modal').classList.remove('on'); $('ov').classList.remove('on'); }
+function openCart(){ renderCart(); if(!$('drawer').classList.contains('on')) navPush({type:'cart'}); $('drawer').classList.add('on'); $('ov').classList.add('on'); }
+function closeAll(){
+  const top=navStack[navStack.length-1];
+  if(top&&(top.type==='modal'||top.type==='cart')&&($('modal').classList.contains('on')||$('drawer').classList.contains('on'))){ history.back(); return; }
+  $('drawer').classList.remove('on'); $('modal').classList.remove('on'); $('ov').classList.remove('on');
+}
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('on'),2200); }
 function sendOrder(){
   if(!cart.length) return;
@@ -370,7 +416,9 @@ const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.c
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 renderCart();
 function openFromHash(){ const m=location.hash.match(/^#p=(\d+)(?:&d=(\d+))?$/); if(m) openProduct(+m[1],+(m[2]||0)); }
-addEventListener('hashchange',openFromHash); openFromHash();
+addEventListener('hashchange',openFromHash);
+try{history.replaceState({gb:0},'',location.href);history.pushState({gb:0},'',navBase()+(location.hash&&!location.hash.startsWith('#p=')?location.hash:''));}catch(e){}
+openFromHash();
 </script>
 <script>
 document.getElementById('tg').onclick=function(){var d=document.documentElement.dataset.theme==='dark';document.documentElement.dataset.theme=d?'light':'dark';this.textContent=d?'🌙':'☀️';};
