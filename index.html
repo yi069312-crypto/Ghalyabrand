@@ -239,6 +239,7 @@ footer p{line-height:1.9}
 <input id="cPhone" placeholder="رقم الموبايل" inputmode="tel">
 <input id="cCity" placeholder="المحافظة / المدينة">
 <textarea id="cAddr" rows="2" placeholder="العنوان بالتفصيل"></textarea>
+<textarea id="cNotes" rows="2" placeholder="ملاحظات (اختياري)"></textarea>
 <div class="total"><span>الإجمالي (من غير الشحن)</span><b id="total">0 جنيه</b></div>
 <button class="wa" id="waBtn" onclick="sendOrder()">إرسال الطلب واتساب</button>
 <p class="note">هنأكد معاكي تكلفة الشحن وموعد التوصيل على واتساب بعد إرسال الطلب.</p>
@@ -341,7 +342,7 @@ function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on')
 function sendOrder(){
   if(!cart.length) return;
   const name=$('cName').value.trim(), phone=$('cPhone').value.trim(),
-        city=$('cCity').value.trim(), addr=$('cAddr').value.trim();
+        city=$('cCity').value.trim(), addr=$('cAddr').value.trim(), notes=$('cNotes').value.trim();
   if(!name||!phone){ toast('اكتبي الاسم ورقم الموبايل'); return; }
   const lines=['طلب جديد من موقع Ghalyabrand ✦',''];
   cart.forEach((c,i)=>{ lines.push(`${i+1}. ${c.name}${c.optLabel?' — '+c.optLabel:''}`);
@@ -351,6 +352,7 @@ function sendOrder(){
     `الاسم: ${name}`,`الموبايل: ${phone}`);
   if(city) lines.push(`المحافظة/المدينة: ${city}`);
   if(addr) lines.push(`العنوان: ${addr}`);
+  if(notes) lines.push(`ملاحظات: ${notes}`);
   window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(lines.join('\n')),'_blank');
 }
 addEventListener('scroll',()=>$('hdr').classList.toggle('solid',scrollY>40));
