@@ -256,10 +256,10 @@ footer p{line-height:1.9}
 <header><h3>سلة الطلب</h3><button class="x" style="position:static" onclick="closeAll()">✕</button></header>
 <div class="items" id="items"></div>
 <div class="checkout">
-<input id="cName" placeholder="الاسم بالكامل">
-<input id="cPhone" placeholder="رقم الموبايل" inputmode="tel">
-<input id="cCity" placeholder="المحافظة / المدينة">
-<textarea id="cAddr" rows="2" placeholder="العنوان بالتفصيل"></textarea>
+<input id="cName" placeholder="الاسم بالكامل" autocomplete="name">
+<input id="cPhone" placeholder="رقم الموبايل" inputmode="tel" autocomplete="tel">
+<input id="cCity" placeholder="المحافظة / المدينة" autocomplete="address-level1">
+<textarea id="cAddr" rows="2" placeholder="العنوان بالتفصيل" autocomplete="street-address"></textarea>
 <textarea id="cNotes" rows="2" placeholder="ملاحظات (اختياري)"></textarea>
 <div class="total"><span>الإجمالي (من غير الشحن)</span><b id="total">0 جنيه</b></div>
 <button class="wa" id="waBtn" onclick="sendOrder()">إرسال الطلب واتساب</button>
@@ -449,7 +449,32 @@ function renderCart(){
   $('total').textContent=money(cart.reduce((s,c)=>s+c.price*c.qty,0));
   $('waBtn').disabled=!cart.length;
 }
-function openCart(){ renderCart(); if(!$('drawer').classList.contains('on')) navPush({type:'cart'}); $('drawer').classList.add('on'); $('ov').classList.add('on'); }
+
+const CHECKOUT_KEY='ghalyabrandCheckout';
+const CHECKOUT_FIELDS={name:'cName',phone:'cPhone',city:'cCity',addr:'cAddr',notes:'cNotes'};
+function saveCheckout(){
+  try{
+    const data={};
+    for(const k in CHECKOUT_FIELDS) data[k]=$(CHECKOUT_FIELDS[k]).value.trim();
+    localStorage.setItem(CHECKOUT_KEY,JSON.stringify(data));
+  }catch(e){}
+}
+function loadCheckout(){
+  try{
+    const data=JSON.parse(localStorage.getItem(CHECKOUT_KEY)||'{}');
+    for(const k in CHECKOUT_FIELDS){
+      const el=$(CHECKOUT_FIELDS[k]);
+      if(el && !el.value && data[k]) el.value=data[k];
+    }
+  }catch(e){}
+}
+Object.values(CHECKOUT_FIELDS).forEach(id=>{
+  const el=$(id);
+  if(el){ el.addEventListener('input',saveCheckout); el.addEventListener('change',saveCheckout); }
+});
+loadCheckout();
+
+function openCart(){ loadCheckout(); renderCart(); if(!$('drawer').classList.contains('on')) navPush({type:'cart'}); $('drawer').classList.add('on'); $('ov').classList.add('on'); }
 function closeAll(){
   const top=navStack[navStack.length-1];
   if(top&&(top.type==='modal'||top.type==='cart')&&($('modal').classList.contains('on')||$('drawer').classList.contains('on'))){ history.back(); return; }
@@ -461,6 +486,7 @@ function sendOrder(){
   const name=$('cName').value.trim(), phone=$('cPhone').value.trim(),
         city=$('cCity').value.trim(), addr=$('cAddr').value.trim(), notes=$('cNotes').value.trim();
   if(!name||!phone){ toast('اكتبي الاسم ورقم الموبايل'); return; }
+  saveCheckout();
   const lines=['طلب جديد من موقع Ghalyabrand ✦',''];
   cart.forEach((c,i)=>{ lines.push(`${i+1}. ${c.name}${c.optLabel?' — '+c.optLabel:''}`);
     lines.push(`   الكمية: ${c.qty} × ${c.price} = ${c.price*c.qty} جنيه`);
