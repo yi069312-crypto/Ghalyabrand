@@ -57,8 +57,23 @@ h2{font-size:1.9rem;text-align:center}
 .card:active{transform:scale(.98)}
 .card .im{position:relative;cursor:pointer;aspect-ratio:1/1;flex:none;overflow:hidden}
 .card .im img{width:100%;height:100%;object-fit:cover;object-position:center;background:var(--blush2)}
-.card .badge2{position:absolute;top:10px;inset-inline-start:10px;background:var(--rose);color:#fff;font-size:.72rem;font-weight:700;padding:3px 11px;border-radius:20px;z-index:2}
-.photos-n{position:absolute;bottom:10px;inset-inline-end:10px;background:#2d2424b3;color:#fff;font-size:.72rem;padding:2px 10px;border-radius:20px}
+.card{position:relative}
+.offer-corner{position:absolute;top:0;inset-inline-start:0;width:46px;height:46px;background:linear-gradient(135deg,#d81f3e,#a80f2a);clip-path:polygon(0 0,100% 0,0 100%);z-index:3;pointer-events:none}
+.offer-corner i{position:absolute;top:3px;inset-inline-start:4px;font-style:normal;font-size:.82rem;line-height:1}
+.pcount{color:var(--mut);font-size:.74rem;font-weight:400;margin-inline-start:auto;white-space:nowrap}
+.card .note-line{color:var(--rose);font-size:.76rem;font-weight:700;line-height:1.4}
+.cats{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(min-width:700px){.cats{grid-template-columns:repeat(4,1fr);gap:18px}}
+.catcard{background:var(--card);border:1px solid var(--blush2);border-radius:24px;box-shadow:0 8px 24px #c2587320;padding:18px 10px 14px;text-align:center;cursor:pointer;transition:transform .25s;width:100%}
+.catcard:active{transform:scale(.97)}
+.catcard img{width:104px;height:104px;object-fit:cover;border-radius:50%;margin:0 auto 10px;border:3px solid var(--pink);box-shadow:0 0 0 2px var(--gold),0 10px 24px #c2587333;background:var(--blush2)}
+@media(min-width:700px){.catcard img{width:124px;height:124px}}
+.catcard b{font-family:'El Messiri',serif;font-size:1.12rem;display:block;line-height:1.4}
+.catcard span{color:var(--mut);font-size:.82rem}
+.cathead{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.cathead h3{font-family:'El Messiri',serif;font-size:1.5rem;flex:1;text-align:center}
+.cathead .cnt{color:var(--mut);font-size:.85rem;white-space:nowrap}
+.backbtn{background:var(--card);border:1.5px solid var(--pink);color:var(--rose);border-radius:30px;padding:7px 18px;font-weight:700;white-space:nowrap}
 .card .bd{padding:8px 10px 10px;display:flex;flex-direction:column;gap:2px;flex:1}
 .card h3{font-size:.92rem;line-height:1.35;height:2.7em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card .ds{color:var(--mut);font-size:.78rem;line-height:1.5;height:1.5em;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
@@ -183,13 +198,12 @@ footer p{line-height:1.9}
 <div class="mq" aria-hidden="true"><div id="strip"></div></div>
 
 <section id="products"><div class="wrap">
-<h2>تشكيلتنا</h2><p class="sub">اضغطي على أي منتج عشان تشوفي صوره وتختاري الحرف أو المقاس</p>
+<h2 id="prodTitle">أقسامنا</h2><p class="sub" id="prodSub">اختاري القسم اللي يعجبك واكتشفي منتجاته</p>
+<div id="catView" style="margin-top:22px"><div class="cats" id="cats"></div></div>
+<div id="catProducts" hidden style="margin-top:22px">
+<div class="cathead"><button class="backbtn" onclick="backToCats()">‹ كل الأقسام</button><h3 id="catName"></h3><span class="cnt" id="catCount"></span></div>
 <div class="grid" id="grid"></div>
-</div></section>
-
-<section id="nails"><div class="wrap">
-<h2>قسم النيلز 💅</h2><p class="sub">أظافر تركيب بتصميمات ناعمة — اضغطي على أي تصميم عشان تشوفي كل صوره</p>
-<div class="grid" id="nailsGrid"></div>
+</div>
 </div></section>
 
 <section id="about"><div class="wrap">
@@ -279,17 +293,57 @@ const money=n=>n.toLocaleString('ar-EG')+' جنيه';
 
 $('strip').innerHTML=Array(2).fill(['استانلس وجولد بليتيد','صور وأسعار حقيقية','فري سايز','طلب واتساب سريع','شحن لكل محافظات مصر'].map(t=>`<span>${t} <i>✦</i></span>`).join('')).join('');
 
+const CATEGORIES=[
+ {key:'nails',name:'النيلز 💅',profile:11,ids:[9,10,11,12,13,14,15,16]},
+ {key:'rings',name:'خواتم',profile:7,ids:[3,6,7,8,48,49,56,57,59,60,61,64,66,67,69,70,73,79,80]},
+ {key:'earrings',name:'حلقان',profile:55,ids:[46,55]},
+ {key:'necklaces',name:'سلاسل',profile:18,ids:[1,2,5,18,24,25,26,27,42,44,47,50,51,52,53,58,62,63,65,68,71,72,74,77,78]},
+ {key:'bangles',name:'غوايش وأساور',profile:23,ids:[21,23,30,31,32,43]},
+ {key:'anklets',name:'انسيالات',profile:33,ids:[33,34,35,36,37,38,39,40,41,45,75]},
+ {key:'sets',name:'أطقم',profile:29,ids:[4,17,19,20,22,28,29,54]},
+ {key:'watches',name:'ساعات',profile:76,ids:[76]}
+];
+const prodById=id=>PRODUCTS.find(p=>p.id===id);
+let currentCat=null;
+const priceLabel=p=>(p.opt&&p.opt.type==='materialName')?p.badge:p.perLetter?'الحرف بـ40 جنيه':money(p.price);
+const noteLine=p=>(p.badge&&p.badge!=='عرض لفترة محدودة'&&!(p.opt&&p.opt.type==='materialName')&&!p.perLetter&&!p.name.includes(p.badge.replace(' جنيه','')))?`<p class="note-line">${p.badge}</p>`:'';
 const cardHTML=p=>`
-<article class="card reveal">
-<div class="im" onclick="openProduct(${p.id})"><img src="${p.imgs[0]}" alt="${p.name}" loading="lazy">
-${p.badge?`<span class="badge2">${p.badge}</span>`:''}
-${p.imgs.length>1?`<span class="photos-n">${p.imgs.length} صور</span>`:''}</div>
-<div class="bd"><h3>${p.name}</h3><p class="ds">${p.desc}</p>
-<div class="price"><b>${p.perLetter?'الحرف بـ40 جنيه':money(p.price)}</b>${p.old?`<s>${money(p.old)}</s>`:''}</div>
+<article class="card reveal in">
+${p.badge==='عرض لفترة محدودة'?'<span class="offer-corner" title="عرض لفترة محدودة"><i>🔥</i></span>':''}
+<div class="im" onclick="openProduct(${p.id})"><img src="${p.imgs[0]}" alt="${p.name}" loading="lazy"></div>
+<div class="bd"><h3>${p.name}</h3><p class="ds">${p.desc}</p>${noteLine(p)}
+<div class="price"><b>${priceLabel(p)}</b>${p.old?`<s>${money(p.old)}</s>`:''}${p.imgs.length>1?`<span class="pcount">📷 ${p.imgs.length} صور</span>`:''}</div>
 <button class="add" onclick="openProduct(${p.id})">${p.designs?'اختاري التصميم':p.cat==='nails'?'شوفي الصور':p.opt?'اختاري وضيفي':'ضيفي للسلة'}</button>
 </div></article>`;
-$('grid').innerHTML=PRODUCTS.filter(p=>p.cat!=='nails').map(cardHTML).join('');
-$('nailsGrid').innerHTML=PRODUCTS.filter(p=>p.cat==='nails').map(cardHTML).join('');
+$('cats').innerHTML=CATEGORIES.map(c=>{const prof=prodById(c.profile);return `
+<button class="catcard reveal" onclick="openCategory('${c.key}')" aria-label="قسم ${c.name}">
+<img src="${prof.imgs[0]}" alt="${c.name} — ${prof.name}" loading="lazy">
+<b>${c.name}</b><span>${c.ids.length} منتج</span></button>`;}).join('');
+function showCatsUI(){
+  currentCat=null;
+  $('catView').hidden=false; $('catProducts').hidden=true;
+  $('prodTitle').textContent='أقسامنا';
+  $('prodSub').textContent='اختاري القسم اللي يعجبك واكتشفي منتجاته';
+}
+function openCategory(key,push=true){
+  const c=CATEGORIES.find(x=>x.key===key); if(!c) return;
+  if(currentCat===key){ document.getElementById('products').scrollIntoView({behavior:'smooth'}); return; }
+  currentCat=key;
+  $('catView').hidden=true; $('catProducts').hidden=false;
+  $('prodTitle').textContent=c.name;
+  $('prodSub').textContent='اضغطي على أي منتج عشان تشوفي صوره وتختاري';
+  $('catName').textContent=c.name;
+  $('catCount').textContent=c.ids.length+' منتج';
+  $('grid').innerHTML=c.ids.map(id=>cardHTML(prodById(id))).join('');
+  if(push) navPush({type:'category',key});
+  document.getElementById('products').scrollIntoView({behavior:'smooth'});
+}
+function backToCats(){
+  const top=navStack[navStack.length-1];
+  if(top&&top.type==='category'){ history.back(); return; }
+  showCatsUI();
+  document.getElementById('products').scrollIntoView({behavior:'smooth'});
+}
 
 
 /* In-site back navigation: back button steps back inside the site, never exits */
@@ -308,6 +362,7 @@ function closeOverlayUI(type){
 }
 addEventListener('popstate',()=>{
   const entry=navStack.pop();
+  if(entry&&entry.type==='category'){ showCatsUI(); document.getElementById('products').scrollIntoView({behavior:'smooth'}); return; }
   if(entry&&entry.type==='viewer'){ closeViewerUI(); return; }
   if(entry&&(entry.type==='modal'||entry.type==='cart')){ closeOverlayUI(entry.type); return; }
   if(entry&&entry.type==='section'){
@@ -317,7 +372,7 @@ addEventListener('popstate',()=>{
     return;
   }
   /* Back at the site root: stay inside, go home, re-arm the trap */
-  closeViewerUI(); $('modal').classList.remove('on'); $('drawer').classList.remove('on'); syncOverlay();
+  closeViewerUI(); $('modal').classList.remove('on'); $('drawer').classList.remove('on'); syncOverlay(); showCatsUI();
   const home=document.getElementById('home'); if(home) home.scrollIntoView({behavior:'smooth'});
   try{history.pushState({gb:0},'',navBase());}catch(e){}
 });
@@ -325,8 +380,10 @@ document.querySelectorAll('a[href^="#"]').forEach(a=>{
   a.addEventListener('click',e=>{
     const id=a.getAttribute('href').slice(1);
     if(!id||id.startsWith('p=')) return;
+    if(id==='nails'){ e.preventDefault(); openCategory('nails'); return; }
     const target=document.getElementById(id); if(!target) return;
     e.preventDefault();
+    if(id==='products'&&currentCat){ backToCats(); return; }
     const top=navStack[navStack.length-1];
     if(!(top&&top.type==='section'&&top.id===id)) navPush({type:'section',id});
     target.scrollIntoView({behavior:'smooth'});
@@ -540,7 +597,9 @@ addEventListener('scroll',()=>$('hdr').classList.toggle('solid',scrollY>40));
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')),{threshold:.08});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 renderCart();
-function openFromHash(){ const m=location.hash.match(/^#p=(\d+)(?:&d=(\d+))?$/); if(m) openProduct(+m[1],+(m[2]||0)); }
+function openFromHash(){ const m=location.hash.match(/^#p=(\d+)(?:&d=(\d+))?$/); if(m){ openProduct(+m[1],+(m[2]||0)); return; }
+  if(location.hash==='#nails'){ openCategory('nails',false); return; }
+  const cm=location.hash.match(/^#cat=([a-z]+)$/); if(cm) openCategory(cm[1],false); }
 addEventListener('hashchange',openFromHash);
 try{history.replaceState({gb:0},'',location.href);history.pushState({gb:0},'',navBase()+(location.hash&&!location.hash.startsWith('#p=')?location.hash:''));}catch(e){}
 openFromHash();
